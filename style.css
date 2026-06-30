@@ -72,14 +72,14 @@ h1{
 }
 
 .correct{
-    background:#4CAF50 !important;
-    color:white !important;
+    background:#4CAF50 ;
+    color:white ;
 }
 
 /* Fixed the typo here */
 .wrong{
-    background:#f44336 !important;
-    color:white !important;
+    background:#f44336 ;
+    color:white;
 }
 
 /* This targets the other choices after a selection is made */
@@ -90,4 +90,9 @@ h1{
     opacity: 1; 
     cursor: not-allowed;
     transform: none;
+}
+
+.answer-btn.selected {
+    background: #129a4b ;
+    color: white ;
 }

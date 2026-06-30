@@ -5,6 +5,9 @@ const question = document.getElementById("question");
 const nextBtn = document.getElementById("next-btn");
 const answerButtons = document.querySelectorAll(".answer-btn");
 
+
+let userAnswers = [];
+
 const questions = [
     {
         question: "What does HTML stand for?",
@@ -61,69 +64,92 @@ const questions = [
 function showQuestion() {
     const q = questions[currentQuestion];
 
-    question.textContent =
-        `Question ${currentQuestion + 1}/${questions.length}: ${q.question}`;
+    
+    question.innerHTML = `
+        <div style="margin-bottom: 15px; font-size: 14px; color: #666; font-weight: bold;">
+            Question ${currentQuestion + 1}/${questions.length}
+        </div>
+        <strong>${q.question}</strong>
+    `;
 
     answerButtons.forEach((button, index) => {
         button.textContent = q.answers[index];
-        
-        button.classList.remove("correct", "wrong");
+        button.style.display = "block"; 
+        button.classList.remove("selected"); 
         button.disabled = false;
     });
+
+    nextBtn.style.display = "none";
 }
 
 
 answerButtons.forEach((button, index) => {
     button.addEventListener("click", () => {
-        const correctIndex = questions[currentQuestion].correct;
+        answerButtons.forEach(btn => btn.classList.remove("selected"));
+        button.classList.add("selected");
 
-        if (index === correctIndex) {
-            score++;
-            button.classList.add("correct");
-        } else {
-    
-            button.classList.add("wrong");
-            
-            
-            answerButtons[correctIndex].classList.add("correct");
-        }
+       
+        userAnswers[currentQuestion] = index;
 
-        
-        answerButtons.forEach(btn => {
-            btn.disabled = true;
-        });
+        nextBtn.style.display = "block";
     });
 });
 
 nextBtn.addEventListener("click", () => {
+    
+    if (userAnswers[currentQuestion] === questions[currentQuestion].correct) {
+        score++;
+    }
+
     currentQuestion++;
 
     if (currentQuestion < questions.length) {
         showQuestion();
     } else {
-        question.textContent =
-            `Quiz Finished! Your score is ${score}/${questions.length}`;
-
-        answerButtons.forEach(button => {
-            button.style.display = "none";
-        });
-
-        nextBtn.style.display = "none";
+        showResults();
     }
 });
+
+function showResults() {
+    // Hide selection buttons
+    answerButtons.forEach(button => {
+        button.style.display = "none";
+    });
+    nextBtn.style.display = "none";
+
+    
+    let resultsHTML = `<h3>Quiz Finished! Your final score is ${score}/${questions.length}</h3><br><br>`;
+    resultsHTML += `<h4>Review Your Answers:</h4><br>`;
+
+    questions.forEach((q, qIndex) => {
+        const chosenIndex = userAnswers[qIndex];
+        const correctIndex = q.correct;
+        
+        const chosenText = q.answers[chosenIndex];
+        const correctText = q.answers[correctIndex];
+
+        resultsHTML += `
+            <div style="margin-bottom: 20px; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 10px; border-left: 5px solid ${chosenIndex === correctIndex ? '#4CAF50' : '#f44336'}">
+                <strong>Q${qIndex + 1}: ${q.question}</strong><br>
+        `;
+        
+        if (chosenIndex === correctIndex) {
+            resultsHTML += `<span style="color: #4CAF50;">✔️ Your Answer: ${chosenText} (Correct)</span><br>`;
+        } else {
+            resultsHTML += `<span style="color: #f44336;">❌ Your Answer: ${chosenText}</span><br>`;
+            resultsHTML += `<span style="color: #4CAF50;">💡 Correct Answer: ${correctText}</span><br>`;
+        }
+        resultsHTML += `</div>`;
+    });
+
+    question.innerHTML = resultsHTML;
+}
 
 restartBtn.addEventListener("click", () => {
     score = 0;
     currentQuestion = 0;
-
-    answerButtons.forEach(button => {
-        button.style.display = "block";
-    });
-
-    nextBtn.style.display = "block";
-
+    userAnswers = [];
     showQuestion();
 });
 
-// Start the quiz
 showQuestion();
